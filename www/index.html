@@ -1,0 +1,4404 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0C10" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PDFclipper" />
+  <title>PDFclipper — Offline Document &amp; Receipt PDF Scanner</title>
+  <meta name="description" content="100% offline mobile Document &amp; Receipt PDF Scanner with adaptive image enhancement, pure-JS A4 PDF 1.4 generation, and persistent IndexedDB vault." />
+  <meta property="og:title" content="PDFclipper — Offline Document &amp; Receipt PDF Scanner" />
+  <meta property="og:description" content="100% offline mobile Document &amp; Receipt PDF Scanner with adaptive image enhancement, pure-JS A4 PDF 1.4 generation, and persistent IndexedDB vault." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    /* =========================================================================
+       PDFclipper — Layered Hardware-Grade Studio Design System
+       100% Offline, Zero External Assets
+       ========================================================================= */
+    :root {
+      --bg-canvas: #0A0C10;
+      --bg-header: rgba(10, 12, 16, 0.84);
+      --bg-card: #13161D;
+      --bg-card-hover: #171B24;
+      --bg-control: #1B202A;
+      --bg-control-hover: #232A38;
+      --bg-input: #0F1218;
+      --bg-stage: #07090D;
+      --bg-overlay: rgba(4, 6, 10, 0.76);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --border-specular: rgba(255, 255, 255, 0.12);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-ring: rgba(59, 130, 246, 0.42);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --danger: #EF4444;
+      --danger-hover: #DC2626;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.28);
+      --shadow-sheet: 0 -12px 48px rgba(0, 0, 0, 0.55);
+      --shadow-preview: 0 24px 64px rgba(0, 0, 0, 0.65);
+      --grid-line: rgba(255, 255, 255, 0.025);
+      --bracket: rgba(59, 130, 246, 0.85);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-xl: 20px;
+      color-scheme: dark;
+    }
+
+    html[data-theme="light"] {
+      --bg-canvas: #F3F4F6;
+      --bg-header: rgba(243, 244, 246, 0.88);
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F9FAFB;
+      --bg-control: #E8ECF2;
+      --bg-control-hover: #DCE2EC;
+      --bg-input: #FFFFFF;
+      --bg-stage: #E5E7EB;
+      --bg-overlay: rgba(15, 23, 42, 0.45);
+      --border: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --border-specular: rgba(255, 255, 255, 0.85);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --text-subtle: #94A3B8;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-ring: rgba(37, 99, 235, 0.32);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --shadow-sheet: 0 -12px 40px rgba(15, 23, 42, 0.14);
+      --shadow-preview: 0 20px 50px rgba(15, 23, 42, 0.18);
+      --grid-line: rgba(15, 23, 42, 0.04);
+      --bracket: rgba(37, 99, 235, 0.82);
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      margin: 0;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    /* =========================================================================
+       App Header (Compact Sticky Top Bar)
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding-top: var(--safe-top);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 max(16px, var(--safe-right)) 0 max(16px, var(--safe-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 0 var(--border-specular) inset;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-control);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.bordered {
+      background: var(--bg-control);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .icon-btn.bordered:hover {
+      background: var(--bg-control-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .icon-btn.is-muted {
+      color: var(--text-subtle);
+    }
+
+    @media (max-width: 639px) {
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    /* =========================================================================
+       Main Vault Layout
+       ========================================================================= */
+    .vault-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px max(16px, var(--safe-right)) calc(36px + var(--safe-bottom)) max(16px, var(--safe-left));
+    }
+
+    @media (min-width: 768px) {
+      .vault-main {
+        padding: 32px 24px calc(56px + var(--safe-bottom));
+      }
+    }
+
+    /* Capture Command Strip */
+    .capture-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 560px) {
+      .capture-section {
+        grid-template-columns: 1.35fr 1fr;
+        gap: 14px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .capture-section {
+        margin-bottom: 36px;
+        gap: 16px;
+      }
+    }
+
+    .capture-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 76px;
+      padding: 16px 20px;
+      border-radius: var(--r-lg);
+      text-align: left;
+      transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      overflow: hidden;
+    }
+
+    .capture-card:active {
+      transform: scale(0.985);
+    }
+
+    .capture-card.primary {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 10px 28px rgba(37, 99, 235, 0.28);
+    }
+
+    .capture-card.primary:hover {
+      background: linear-gradient(135deg, #4B8EF8 0%, #2B6BF0 100%);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 12px 32px rgba(37, 99, 235, 0.36);
+    }
+
+    .capture-card.secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .capture-card.secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .capture-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .capture-card.primary .capture-icon-wrap {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .capture-card.secondary .capture-icon-wrap {
+      background: var(--bg-control);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .capture-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .capture-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .capture-sub {
+      display: block;
+      font-size: 13px;
+      margin-top: 2px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .capture-card.primary .capture-sub {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .capture-card.secondary .capture-sub {
+      color: var(--text-muted);
+    }
+
+    .capture-arrow {
+      opacity: 0.65;
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .capture-card:hover .capture-arrow {
+      transform: translateX(2px);
+      opacity: 1;
+    }
+
+    /* Vault Section Header */
+    .vault-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+    }
+
+    .vault-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .vault-stats {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sep {
+      opacity: 0.45;
+      user-select: none;
+    }
+
+    /* Search & Sort Controls */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar.is-hidden {
+      display: none;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 40px;
+      border-radius: var(--r-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text-primary);
+      background: var(--bg-control);
+    }
+
+    .sort-select {
+      height: 44px;
+      padding: 0 32px 0 12px;
+      border-radius: var(--r-md);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .sort-select:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       Document Vault Grid / Mobile Swipeable Rows
+       ========================================================================= */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .doc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 1040px) {
+      .doc-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .doc-swipe-shell {
+      position: relative;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      background: var(--danger);
+    }
+
+    .doc-swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 22px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms linear;
+    }
+
+    .doc-swipe-shell.swiping .doc-swipe-bg {
+      opacity: 1;
+    }
+
+    .doc-card {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      transition: transform 220ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      will-change: transform;
+    }
+
+    .doc-card.dragging {
+      transition: none;
+    }
+
+    .doc-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    @media (min-width: 680px) {
+      .doc-swipe-shell {
+        background: transparent;
+        overflow: visible;
+      }
+      .doc-swipe-bg {
+        display: none;
+      }
+      .doc-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+        gap: 12px;
+      }
+    }
+
+    .doc-thumb-btn {
+      position: relative;
+      width: 58px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-stage);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 680px) {
+      .doc-thumb-btn {
+        width: 100%;
+        height: 210px;
+        border-radius: 10px;
+      }
+    }
+
+    .doc-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 240ms var(--ease-out);
+    }
+
+    .doc-card:hover .doc-thumb-btn img {
+      transform: scale(1.02);
+    }
+
+    .doc-thumb-pages {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(10, 12, 16, 0.78);
+      color: #F8FAFC;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .doc-thumb-pages {
+        display: inline-block;
+      }
+    }
+
+    .doc-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .doc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .doc-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .doc-title:hover {
+      color: var(--accent);
+    }
+
+    .doc-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      line-height: 1.3;
+    }
+
+    .doc-quality-tag {
+      color: var(--emerald);
+      font-weight: 500;
+    }
+
+    .doc-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 680px) {
+      .doc-actions {
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .doc-actions-left, .doc-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+    }
+
+    .doc-action-pill {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .doc-action-pill:hover {
+      background: var(--bg-control-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .doc-action-pill:active {
+      transform: scale(0.96);
+    }
+
+    .doc-action-pill.share-primary {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.24);
+      color: var(--accent);
+    }
+
+    .doc-action-pill.share-primary:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 679px) {
+      .doc-action-label {
+        display: none;
+      }
+      .doc-action-pill {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+      }
+      .doc-actions-left, .doc-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .doc-rename-btn {
+        display: none;
+      }
+    }
+
+    /* Empty & No-Match State */
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--r-xl);
+      padding: 52px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state.is-hidden {
+      display: none;
+    }
+
+    .empty-graphic {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .empty-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .empty-desc {
+      margin: 0 0 22px;
+      max-width: 380px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .btn-ghost-outline {
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .btn-ghost-outline:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-ghost-outline:active {
+      transform: scale(0.97);
+    }
+
+    .vault-footnote {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       Drag & Drop Fullscreen Overlay
+       ========================================================================= */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms var(--ease-out);
+    }
+
+    .drop-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drop-frame {
+      width: 100%;
+      max-width: 440px;
+      padding: 44px 28px;
+      border-radius: var(--r-xl);
+      background: var(--bg-card);
+      border: 2px dashed var(--accent);
+      text-align: center;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       Full-Screen Interactive Scan Workbench
+       ========================================================================= */
+    .workbench {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 280ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .workbench.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Workbench Top Header */
+    .wb-header {
+      flex-shrink: 0;
+      padding: calc(8px + var(--safe-top)) max(12px, var(--safe-right)) 8px max(12px, var(--safe-left));
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wb-title-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 40px;
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .wb-title-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .wb-title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      outline: none;
+      min-width: 0;
+    }
+
+    .wb-ext {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      flex-shrink: 0;
+    }
+
+    .wb-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Workbench Center Stage */
+    .wb-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background-color: var(--bg-stage);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px;
+      overflow: hidden;
+    }
+
+    .wb-canvas-frame {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      padding: 6px;
+    }
+
+    .wb-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 3px;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-preview);
+    }
+
+    /* Subtle Precision Viewfinder Brackets */
+    .vf-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      border-color: var(--bracket);
+      border-style: solid;
+      border-width: 0;
+      opacity: 0.85;
+    }
+    .vf-tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 3px; }
+    .vf-tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 3px; }
+    .vf-bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 3px; }
+    .vf-br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 3px; }
+
+    .wb-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(19, 22, 29, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background-color 140ms var(--ease-out), opacity 140ms var(--ease-out), transform 120ms var(--ease-out);
+      z-index: 4;
+    }
+
+    .wb-nav-arrow:hover {
+      background: rgba(19, 22, 29, 0.94);
+    }
+
+    .wb-nav-arrow:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+
+    .wb-nav-arrow.prev { left: 12px; }
+    .wb-nav-arrow.next { right: 12px; }
+    .wb-nav-arrow.is-hidden { opacity: 0; pointer-events: none; }
+
+    .wb-compare-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: rgba(19, 22, 29, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 4;
+      transition: background-color 120ms, color 120ms;
+    }
+
+    .wb-compare-btn.comparing {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .wb-compare-btn.is-hidden {
+      display: none;
+    }
+
+    .wb-processing-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(19, 22, 29, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms;
+      z-index: 5;
+    }
+
+    .wb-processing-badge.visible {
+      opacity: 1;
+    }
+
+    /* Workbench Bottom Controls Dock */
+    .wb-dock {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .wb-dock-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Filters + Page Tools Strip */
+    .wb-controls-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px max(12px, var(--safe-right)) 8px max(12px, var(--safe-left));
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 760px) {
+      .wb-controls-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 18px;
+      }
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--border-strong);
+    }
+
+    .filter-btn.active svg {
+      color: var(--accent);
+    }
+
+    .page-tools-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    @media (min-width: 760px) {
+      .page-tools-group {
+        justify-content: flex-end;
+      }
+    }
+
+    .tool-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 130ms var(--ease-out), color 130ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-control-hover);
+      color: var(--text-primary);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .tool-btn.is-hidden {
+      display: none;
+    }
+
+    @media (max-width: 440px) {
+      .tool-btn .tool-label-hide-xs {
+        display: none;
+      }
+      .tool-btn {
+        flex: 1;
+        padding: 0 8px;
+      }
+    }
+
+    /* Multi-Page Thumbnail Strip */
+    .thumb-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px max(12px, var(--safe-right)) 10px max(12px, var(--safe-left));
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb-strip::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .thumb-strip::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .thumb-item {
+      position: relative;
+      width: 46px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg-stage);
+      border: 2px solid transparent;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: transform 130ms var(--ease-out), border-color 130ms var(--ease-out), box-shadow 130ms var(--ease-out);
+    }
+
+    .thumb-item:active {
+      transform: scale(0.94);
+    }
+
+    .thumb-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-num {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(10, 12, 16, 0.82);
+      color: #F8FAFC;
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .thumb-item.active .thumb-num {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .thumb-add {
+      width: 56px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+      transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .thumb-add:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .thumb-add:active {
+      transform: scale(0.95);
+    }
+
+    /* Export Options Bar */
+    .wb-export-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px max(12px, var(--safe-right)) 10px max(12px, var(--safe-left));
+    }
+
+    .quality-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .quality-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .quality-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border-strong);
+    }
+
+    .quality-btn.active[data-quality="hd"] {
+      color: var(--emerald);
+    }
+
+    .export-cta {
+      flex: 1;
+      max-width: 340px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 6px 18px rgba(37, 99, 235, 0.28);
+      transition: background-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+    }
+
+    .export-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .export-cta:active {
+      transform: scale(0.98);
+    }
+
+    .export-cta.busy {
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 650ms linear infinite;
+    }
+
+    /* =========================================================================
+       Bottom Sheet / Modals (No window.alert / confirm / open)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 10px 20px calc(20px + var(--safe-bottom));
+      box-shadow: var(--shadow-sheet);
+      transform: translateY(24px);
+      transition: transform 240ms var(--ease-out);
+    }
+
+    @media (min-width: 600px) {
+      .sheet {
+        border-radius: 18px;
+        padding: 22px;
+        transform: scale(0.96) translateY(8px);
+      }
+    }
+
+    .modal-backdrop.open .sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 600px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .sheet-title {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .sheet-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .sheet-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-option {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: background-color 130ms var(--ease-out), border-color 130ms var(--ease-out);
+    }
+
+    .sheet-option:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--border-strong);
+    }
+
+    .sheet-option-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14.5px;
+      margin-bottom: 16px;
+    }
+
+    .sheet-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-sheet {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 130ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+
+    .btn-sheet:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sheet.cancel {
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sheet.cancel:hover {
+      background: var(--bg-control-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-sheet.confirm {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-sheet.confirm:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sheet.danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sheet.danger:hover {
+      background: var(--danger-hover);
+    }
+
+    /* PDF Quick Viewer Sheet */
+    .viewer-sheet {
+      max-width: 780px;
+      height: 88vh;
+      height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .viewer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .viewer-title-block {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .viewer-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .viewer-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-stage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .viewer-cover-fallback {
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: var(--shadow-preview);
+      background: #FFFFFF;
+    }
+
+    .viewer-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--bg-stage);
+    }
+
+    .viewer-footer {
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 599px) {
+      .viewer-footer .btn-sheet {
+        flex: 1;
+      }
+    }
+
+    /* =========================================================================
+       Toast Notification
+       ========================================================================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 100;
+      background: #1B202A;
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    html[data-theme="light"] .toast {
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-icon-ok { color: #10B981; }
+    .toast-icon-err { color: #EF4444; }
+    .toast-icon-info { color: #3B82F6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden Native File Inputs -->
+  <input id="cameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
+  <input id="galleryInput" class="hidden-input" type="file" accept="image/*" multiple />
+  <input id="addCameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
+  <input id="addGalleryInput" class="hidden-input" type="file" accept="image/*" multiple />
+
+  <!-- Sticky Top App Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="PDFclipper">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3" stroke="#3B82F6" />
+            <path d="M16 4h3a1 1 0 0 1 1 1v3" stroke="#10B981" />
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3" stroke="#3B82F6" />
+            <path d="M8 20H5a1 1 0 0 1-1-1v-3" stroke="#3B82F6" />
+            <rect x="8" y="7.5" width="8" height="9" rx="1.2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M10.2 11h3.6M10.2 13.5h2.4" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </div>
+        <span class="brand-name">PDFclipper</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="muteToggleBtn" class="icon-btn" type="button" aria-label="Toggle audio feedback" title="Toggle tactile sound">
+          <!-- Sound On SVG -->
+          <svg id="iconSoundOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <!-- Sound Off SVG -->
+          <svg id="iconSoundOff" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle color theme" title="Switch theme">
+          <!-- Sun SVG (shown in dark mode) -->
+          <svg id="iconSun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon SVG (shown in light mode) -->
+          <svg id="iconMoon" style="display:none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Home: Documents Vault -->
+  <main class="vault-main" id="vaultMain">
+    <!-- Primary Capture Actions -->
+    <section class="capture-section" aria-label="Create new scan">
+      <button id="scanDocBtn" class="capture-card primary" type="button">
+        <span class="capture-icon-wrap" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+        </span>
+        <span class="capture-text">
+          <span class="capture-title">Scan Document</span>
+          <span class="capture-sub">Open camera for receipts, notes &amp; contracts</span>
+        </span>
+        <svg class="capture-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </button>
+
+      <button id="importPhotosBtn" class="capture-card secondary" type="button">
+        <span class="capture-icon-wrap" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+            <circle cx="9" cy="9" r="2" />
+            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+          </svg>
+        </span>
+        <span class="capture-text">
+          <span class="capture-title">Import Photos</span>
+          <span class="capture-sub">Batch-select images or drop files here</span>
+        </span>
+        <svg class="capture-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- Vault Heading & Stats -->
+    <div class="vault-bar">
+      <h1 class="vault-heading">Documents Vault</h1>
+      <div class="vault-stats tabular" id="vaultStats" aria-live="polite">0 files</div>
+    </div>
+
+    <!-- Search & Sort Toolbar -->
+    <div class="toolbar is-hidden" id="vaultToolbar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search saved PDFs..." autocomplete="off" spellcheck="false" aria-label="Search saved PDFs" />
+        <button id="searchClearBtn" class="search-clear" type="button" aria-label="Clear search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <select id="sortSelect" class="sort-select" aria-label="Sort documents">
+        <option value="newest">Newest</option>
+        <option value="name">Name A–Z</option>
+        <option value="size">Largest</option>
+      </select>
+    </div>
+
+    <!-- Saved PDF List / Grid -->
+    <div class="doc-grid" id="docGrid" role="list"></div>
+
+    <!-- Empty Vault State -->
+    <section class="empty-state is-hidden" id="emptyVault" aria-label="Empty document vault">
+      <div class="empty-graphic" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+          <path d="M8 13h8" />
+          <path d="M8 17h5" />
+          <path d="M8 9h2" />
+        </svg>
+      </div>
+      <h2 class="empty-title">No scanned documents yet</h2>
+      <p class="empty-desc">Capture a receipt with your camera or batch-import photos to enhance contrast and export multi-page A4 PDFs completely offline.</p>
+      <button id="trySampleBtn" class="btn-ghost-outline" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 4V2" />
+          <path d="M15 16v-2" />
+          <path d="M8 9h2" />
+          <path d="M20 9h2" />
+          <path d="M17.8 11.8 19 13" />
+          <path d="M15 9h.01" />
+          <path d="M17.8 6.2 19 5" />
+          <path d="m3 21 9-9" />
+          <path d="M12.2 6.2 11 5" />
+        </svg>
+        <span>Try Sample Receipt Scan</span>
+      </button>
+    </section>
+
+    <!-- No Search Results State -->
+    <section class="empty-state is-hidden" id="emptySearch" aria-label="No matching documents">
+      <div class="empty-graphic" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </div>
+      <h2 class="empty-title">No matching PDFs</h2>
+      <p class="empty-desc" id="emptySearchDesc">No saved documents match your current filter.</p>
+      <button id="resetSearchBtn" class="btn-ghost-outline" type="button">Clear search</button>
+    </section>
+
+    <footer class="vault-footnote">
+      <span>Stored locally in IndexedDB</span>
+      <span class="sep" aria-hidden="true">&middot;</span>
+      <span>100% offline PDF 1.4 export</span>
+    </footer>
+  </main>
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-frame">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <div style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Drop images to scan</div>
+      <div style="font-size:13px;color:var(--text-muted)">Supports JPEG, PNG, and WebP photos</div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Interactive Scan Workbench -->
+  <section class="workbench" id="workbench" role="dialog" aria-modal="true" aria-label="Scan Enhancement Workbench" aria-hidden="true">
+    <header class="wb-header">
+      <button id="wbCloseBtn" class="icon-btn bordered" type="button" aria-label="Close workbench" title="Back to vault">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div class="wb-title-wrap">
+        <input id="wbTitleInput" class="wb-title-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Document title" />
+        <span class="wb-ext">.pdf</span>
+      </div>
+
+      <span class="wb-counter tabular" id="wbCounter">1 / 1</span>
+    </header>
+
+    <!-- Live High-DPI Canvas Preview -->
+    <div class="wb-stage" id="wbStage">
+      <div class="wb-processing-badge" id="wbProcessingBadge">Enhancing page...</div>
+
+      <button id="wbPrevBtn" class="wb-nav-arrow prev is-hidden" type="button" aria-label="Previous page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div class="wb-canvas-frame" id="wbCanvasFrame">
+        <span class="vf-corner vf-tl" aria-hidden="true"></span>
+        <span class="vf-corner vf-tr" aria-hidden="true"></span>
+        <span class="vf-corner vf-bl" aria-hidden="true"></span>
+        <span class="vf-corner vf-br" aria-hidden="true"></span>
+        <canvas id="wbCanvas" class="wb-canvas"></canvas>
+      </div>
+
+      <button id="wbNextBtn" class="wb-nav-arrow next is-hidden" type="button" aria-label="Next page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+
+      <button id="wbCompareBtn" class="wb-compare-btn is-hidden" type="button" aria-label="Hold to view original unfiltered image">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span id="wbCompareLabel">Hold: Original</span>
+      </button>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <div class="wb-dock">
+      <div class="wb-dock-inner">
+        <!-- Real-Time Filters & Page Tools -->
+        <div class="wb-controls-row">
+          <div class="filter-group" role="tablist" aria-label="Document enhancement filter">
+            <button class="filter-btn active" type="button" role="tab" data-filter="magic" aria-selected="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 4V2" />
+                <path d="M15 16v-2" />
+                <path d="M8 9h2" />
+                <path d="M20 9h2" />
+                <path d="M17.8 11.8 19 13" />
+                <path d="M15 9h.01" />
+                <path d="M17.8 6.2 19 5" />
+                <path d="m3 21 9-9" />
+                <path d="M12.2 6.2 11 5" />
+              </svg>
+              <span>Magic B&amp;W</span>
+            </button>
+            <button class="filter-btn" type="button" role="tab" data-filter="gray" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18" />
+                <path d="M12 8l6.5-3.2" />
+                <path d="M12 13l7.8-3.8" />
+                <path d="M12 18l6.2-3" />
+              </svg>
+              <span>Crisp Gray</span>
+            </button>
+            <button class="filter-btn" type="button" role="tab" data-filter="color" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>Original</span>
+            </button>
+          </div>
+
+          <div class="page-tools-group" aria-label="Page tools">
+            <button id="applyAllBtn" class="tool-btn is-hidden" type="button" title="Apply current filter to all pages">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m18 6-9.5 9.5L4 11" />
+                <path d="m22 10-7.5 7.5L13 16" />
+              </svg>
+              <span class="tool-label-hide-xs">All</span>
+            </button>
+            <button id="rotateBtn" class="tool-btn" type="button" title="Rotate 90 degrees clockwise">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+              <span>Rotate</span>
+            </button>
+            <button id="moveLeftBtn" class="tool-btn" type="button" aria-label="Move page left" title="Move page left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </button>
+            <button id="moveRightBtn" class="tool-btn" type="button" aria-label="Move page right" title="Move page right">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+            <button id="deletePageBtn" class="tool-btn danger" type="button" aria-label="Delete current page" title="Delete page">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Page Thumbnail Strip -->
+        <div class="thumb-strip" id="thumbStrip" role="list" aria-label="Document pages"></div>
+
+        <!-- Export Options Bar -->
+        <div class="wb-export-bar">
+          <div class="quality-toggle" role="radiogroup" aria-label="PDF export quality">
+            <button class="quality-btn" type="button" role="radio" data-quality="standard" aria-checked="false">Standard</button>
+            <button class="quality-btn active" type="button" role="radio" data-quality="hd" aria-checked="true">HD Pro</button>
+          </div>
+
+          <button id="exportPdfBtn" class="export-cta" type="button">
+            <svg id="exportIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+              <path d="M12 18v-6" />
+              <path d="m9 15 3 3 3-3" />
+            </svg>
+            <span id="exportSpinner" class="spinner" style="display:none" aria-hidden="true"></span>
+            <span id="exportLabel">Save &amp; Export PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Page Source Sheet -->
+  <div class="modal-backdrop" id="addPageModal" role="dialog" aria-modal="true" aria-labelledby="addPageTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="addPageTitle">Add Page to Document</h2>
+      <p class="sheet-desc">Capture a new photo or append multiple images from your device gallery.</p>
+      <div class="sheet-option-list">
+        <button id="sheetAddCamera" class="sheet-option" type="button">
+          <span class="sheet-option-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+          </span>
+          <span>Scan with Camera</span>
+        </button>
+        <button id="sheetAddGallery" class="sheet-option" type="button">
+          <span class="sheet-option-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+          </span>
+          <span>Import from Gallery</span>
+        </button>
+      </div>
+      <div class="sheet-actions">
+        <button id="sheetAddCancel" class="btn-sheet cancel" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="confirmTitle">Confirm action</h2>
+      <p class="sheet-desc" id="confirmDesc"></p>
+      <div class="sheet-actions">
+        <button id="confirmCancelBtn" class="btn-sheet cancel" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="btn-sheet danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Document Modal -->
+  <div class="modal-backdrop" id="renameModal" role="dialog" aria-modal="true" aria-labelledby="renameTitle" aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 class="sheet-title" id="renameTitle">Rename PDF</h2>
+      <p class="sheet-desc">Enter a new filename for this saved document.</p>
+      <input id="renameInput" class="sheet-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="New document name" />
+      <div class="sheet-actions">
+        <button id="renameCancelBtn" class="btn-sheet cancel" type="button">Cancel</button>
+        <button id="renameSaveBtn" class="btn-sheet confirm" type="button">Save name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Quick Viewer Modal -->
+  <div class="modal-backdrop" id="viewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" aria-hidden="true">
+    <div class="sheet viewer-sheet">
+      <div class="viewer-header">
+        <div class="viewer-title-block">
+          <h2 class="viewer-title" id="viewerTitle">Document.pdf</h2>
+          <div class="viewer-meta tabular" id="viewerMeta"></div>
+        </div>
+        <button id="viewerCloseBtn" class="icon-btn bordered" type="button" aria-label="Close preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="viewer-body" id="viewerBody">
+        <img id="viewerCoverImg" class="viewer-cover-fallback" alt="Document cover preview" />
+      </div>
+      <div class="viewer-footer">
+        <button id="viewerDownloadBtn" class="btn-sheet cancel" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download</span>
+        </button>
+        <button id="viewerShareBtn" class="btn-sheet confirm" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         Safe Storage Helpers
+         ======================================================================= */
+      function safeGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (e) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      /* =======================================================================
+         Tactile Web Audio Micro-Feedback Engine (100% Pure Web Audio API)
+         ======================================================================= */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let muted = safeGet('pdfclipper_muted', '0') === '1';
+        let noiseBuffer = null;
+
+        function ensureContext() {
+          if (muted) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            try {
+              ctx = new AudioCtx();
+            } catch (e) {
+              return null;
+            }
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          if (!noiseBuffer && ctx) {
+            const len = Math.floor(ctx.sampleRate * 0.08);
+            noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+            }
+          }
+          return ctx;
+        }
+
+        function unlock() {
+          ensureContext();
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('touchstart', unlock);
+          window.removeEventListener('keydown', unlock);
+        }
+
+        window.addEventListener('pointerdown', unlock, { passive: true });
+        window.addEventListener('touchstart', unlock, { passive: true });
+        window.addEventListener('keydown', unlock, { passive: true });
+
+        return {
+          isMuted: () => muted,
+          toggleMute() {
+            muted = !muted;
+            safeSet('pdfclipper_muted', muted ? '1' : '0');
+            if (!muted) {
+              this.tick();
+            }
+            return muted;
+          },
+          // Crisp dual-stage mechanical camera shutter click
+          shutter() {
+            const c = ensureContext();
+            if (!c || !noiseBuffer) return;
+            const now = c.currentTime;
+
+            // Stage 1: First curtain snap
+            const n1 = c.createBufferSource();
+            n1.buffer = noiseBuffer;
+            const f1 = c.createBiquadFilter();
+            f1.type = 'bandpass';
+            f1.frequency.setValueAtTime(2600, now);
+            f1.Q.setValueAtTime(1.4, now);
+            const g1 = c.createGain();
+            g1.gain.setValueAtTime(0.28, now);
+            g1.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+            n1.connect(f1).connect(g1).connect(c.destination);
+            n1.start(now);
+            n1.stop(now + 0.03);
+
+            // Low mechanical body latch thud
+            const osc = c.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.032);
+            const go = c.createGain();
+            go.gain.setValueAtTime(0.18, now);
+            go.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.connect(go).connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.038);
+
+            // Stage 2: Second curtain release (38ms later)
+            const t2 = now + 0.038;
+            const n2 = c.createBufferSource();
+            n2.buffer = noiseBuffer;
+            const f2 = c.createBiquadFilter();
+            f2.type = 'bandpass';
+            f2.frequency.setValueAtTime(3400, t2);
+            f2.Q.setValueAtTime(1.8, t2);
+            const g2 = c.createGain();
+            g2.gain.setValueAtTime(0.20, t2);
+            g2.gain.exponentialRampToValueAtTime(0.001, t2 + 0.024);
+            n2.connect(f2).connect(g2).connect(c.destination);
+            n2.start(t2);
+            n2.stop(t2 + 0.026);
+          },
+          // Soft tactile micro-tick for filters, toggles, rotate
+          tick() {
+            const c = ensureContext();
+            if (!c) return;
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1150, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.014);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.075, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+            osc.connect(g).connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.018);
+          },
+          // Clean acoustic confirmation chime when PDF finishes generating
+          chime() {
+            const c = ensureContext();
+            if (!c) return;
+            const now = c.currentTime;
+            const notes = [659.25, 830.61, 987.77]; // E5, G#5, B5
+            notes.forEach((freq, idx) => {
+              const t = now + idx * 0.055;
+              const osc = c.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              const g = c.createGain();
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(0.085, t + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+              osc.connect(g).connect(c.destination);
+              osc.start(t);
+              osc.stop(t + 0.38);
+            });
+          },
+          // Subtle muted delete thud
+          trash() {
+            const c = ensureContext();
+            if (!c) return;
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(72, now + 0.075);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.11, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            osc.connect(g).connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          }
+        };
+      })();
+
+      /* =======================================================================
+         Persistent IndexedDB Vault (PDFclipperDB)
+         ======================================================================= */
+      const VaultDB = (() => {
+        const DB_NAME = 'PDFclipperDB';
+        const DB_VERSION = 1;
+        const STORE = 'documents';
+        let dbPromise = null;
+        let memoryFallback = [];
+        let usingFallback = false;
+
+        function open() {
+          if (dbPromise) return dbPromise;
+          dbPromise = new Promise((resolve) => {
+            if (!('indexedDB' in window)) {
+              usingFallback = true;
+              resolve(null);
+              return;
+            }
+            try {
+              const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE)) {
+                  const store = db.createObjectStore(STORE, { keyPath: 'id' });
+                  store.createIndex('createdAt', 'createdAt', { unique: false });
+                }
+              };
+              req.onsuccess = (e) => resolve(e.target.result);
+              req.onerror = () => {
+                usingFallback = true;
+                resolve(null);
+              };
+            } catch (e) {
+              usingFallback = true;
+              resolve(null);
+            }
+          });
+          return dbPromise;
+        }
+
+        return {
+          async getAll() {
+            const db = await open();
+            if (!db || usingFallback) return memoryFallback.slice();
+            return new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE, 'readonly');
+              const req = tx.objectStore(STORE).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => reject(req.error);
+            });
+          },
+          async put(record) {
+            const db = await open();
+            if (!db || usingFallback) {
+              const idx = memoryFallback.findIndex((r) => r.id === record.id);
+              if (idx >= 0) memoryFallback[idx] = record;
+              else memoryFallback.push(record);
+              return record;
+            }
+            return new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE, 'readwrite');
+              tx.objectStore(STORE).put(record);
+              tx.oncomplete = () => resolve(record);
+              tx.onerror = () => reject(tx.error);
+            });
+          },
+          async remove(id) {
+            const db = await open();
+            if (!db || usingFallback) {
+              memoryFallback = memoryFallback.filter((r) => r.id !== id);
+              return;
+            }
+            return new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE, 'readwrite');
+              tx.objectStore(STORE).delete(id);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+          }
+        };
+      })();
+
+      /* =======================================================================
+         Real-Time HTML5 Canvas Document Enhancement Filters
+         ======================================================================= */
+      function drawRotatedToCanvas(sourceCanvas, rotationDeg, maxEdge) {
+        const rot = ((rotationDeg % 360) + 360) % 360;
+        const sw = sourceCanvas.width;
+        const sh = sourceCanvas.height;
+        const swapped = rot === 90 || rot === 270;
+        let dw = swapped ? sh : sw;
+        let dh = swapped ? sw : sh;
+
+        if (maxEdge && Math.max(dw, dh) > maxEdge) {
+          const scale = maxEdge / Math.max(dw, dh);
+          dw = Math.max(1, Math.round(dw * scale));
+          dh = Math.max(1, Math.round(dh * scale));
+        }
+
+        const out = document.createElement('canvas');
+        out.width = dw;
+        out.height = dh;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, dw, dh);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        ctx.save();
+        ctx.translate(dw / 2, dh / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        if (swapped) {
+          ctx.drawImage(sourceCanvas, -dh / 2, -dw / 2, dh, dw);
+        } else {
+          ctx.drawImage(sourceCanvas, -dw / 2, -dh / 2, dw, dh);
+        }
+        ctx.restore();
+        return out;
+      }
+
+      /**
+       * Magic B&W (Document):
+       * Fast Integral-Image (Summed-Area Table) soft-knee adaptive local contrast threshold.
+       * Eliminates shadows, uneven lighting, and yellowed paper into crisp pure white pages
+       * with anti-aliased dark readable ink.
+       */
+      function applyMagicBW(imageData) {
+        const w = imageData.width;
+        const h = imageData.height;
+        const data = imageData.data;
+        const total = w * h;
+
+        const lum = new Uint8Array(total);
+        const integral = new Uint32Array(total);
+
+        for (let y = 0; y < h; y++) {
+          let rowSum = 0;
+          const rowOff = y * w;
+          const prevOff = (y - 1) * w;
+          for (let x = 0; x < w; x++) {
+            const idx = rowOff + x;
+            const p = idx * 4;
+            // Integer approximation of Rec.601 luminance
+            const l = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+            lum[idx] = l;
+            rowSum += l;
+            integral[idx] = y === 0 ? rowSum : integral[prevOff + x] + rowSum;
+          }
+        }
+
+        // Adaptive window radius proportional to document resolution
+        const radius = Math.max(12, Math.min(48, Math.floor(Math.min(w, h) / 26)));
+
+        for (let y = 0; y < h; y++) {
+          const y1 = Math.max(0, y - radius) - 1;
+          const y2 = Math.min(h - 1, y + radius);
+          const rowOff = y * w;
+          const y2Off = y2 * w;
+          const y1Off = y1 * w;
+
+          for (let x = 0; x < w; x++) {
+            const x1 = Math.max(0, x - radius) - 1;
+            const x2 = Math.min(w - 1, x + radius);
+
+            const area = (x2 - x1) * (y2 - y1);
+            let sum = integral[y2Off + x2];
+            if (y1 >= 0) sum -= integral[y1Off + x2];
+            if (x1 >= 0) sum -= integral[y2Off + x1];
+            if (y1 >= 0 && x1 >= 0) sum += integral[y1Off + x1];
+
+            const localMean = sum / area;
+            const l = lum[rowOff + x];
+            let outVal;
+
+            // Keep bright flat backgrounds pure white
+            if (l > 232 && localMean > 215) {
+              outVal = 255;
+            } else {
+              const ratio = l / (localMean > 18 ? localMean : 18);
+              if (ratio >= 0.915) {
+                outVal = 255;
+              } else if (ratio <= 0.68) {
+                // Preserve subtle anti-aliased richness on dark ink strokes
+                const inkNorm = Math.max(0, ratio / 0.68);
+                outVal = Math.round(14 + inkNorm * 24);
+              } else {
+                // Smooth cubic transition for sharp, legible typography
+                const t = (ratio - 0.68) / (0.915 - 0.68);
+                const smooth = t * t * (3 - 2 * t);
+                outVal = Math.round(38 + smooth * (255 - 38));
+              }
+            }
+
+            const p = (rowOff + x) * 4;
+            data[p] = outVal;
+            data[p + 1] = outVal;
+            data[p + 2] = outVal;
+            data[p + 3] = 255;
+          }
+        }
+      }
+
+      /**
+       * Crisp Grayscale:
+       * Auto-leveled histogram stretch (2nd–97th percentile) with balanced S-curve contrast
+       * ideal for signed contracts, printed forms, and subtle shading.
+       */
+      function applyCrispGrayscale(imageData) {
+        const data = imageData.data;
+        const len = data.length;
+        const pixelCount = len >> 2;
+        const hist = new Uint32Array(256);
+
+        for (let i = 0; i < len; i += 4) {
+          const l = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+          hist[l]++;
+        }
+
+        const lowCut = Math.floor(pixelCount * 0.018);
+        const highCut = Math.floor(pixelCount * 0.965);
+        let acc = 0;
+        let minL = 0;
+        let maxL = 255;
+
+        for (let v = 0; v < 256; v++) {
+          acc += hist[v];
+          if (acc >= lowCut) {
+            minL = v;
+            break;
+          }
+        }
+        acc = 0;
+        for (let v = 0; v < 256; v++) {
+          acc += hist[v];
+          if (acc >= highCut) {
+            maxL = v;
+            break;
+          }
+        }
+
+        const span = Math.max(32, maxL - minL);
+        const lut = new Uint8Array(256);
+        for (let v = 0; v < 256; v++) {
+          let n = (v - minL) / span;
+          if (n < 0) n = 0;
+          else if (n > 1) n = 1;
+          // Gentle contrast lift & bright paper roll-off
+          const curved = Math.pow(n, 0.92);
+          const s = curved < 0.5
+            ? 0.5 * Math.pow(curved * 2, 1.18)
+            : 1 - 0.5 * Math.pow((1 - curved) * 2, 1.24);
+          lut[v] = Math.max(0, Math.min(255, Math.round(s * 255)));
+        }
+
+        for (let i = 0; i < len; i += 4) {
+          const l = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+          const out = lut[l];
+          data[i] = out;
+          data[i + 1] = out;
+          data[i + 2] = out;
+          data[i + 3] = 255;
+        }
+      }
+
+      function renderFilteredCanvas(sourceCanvas, rotationDeg, filter, maxEdge) {
+        const canvas = drawRotatedToCanvas(sourceCanvas, rotationDeg, maxEdge);
+        if (filter === 'color') return canvas;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (filter === 'magic') {
+          applyMagicBW(imgData);
+        } else if (filter === 'gray') {
+          applyCrispGrayscale(imgData);
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+      }
+
+      /* =======================================================================
+         100% Offline Pure-JavaScript Binary Multi-Page A4 PDF 1.4 Generator
+         Zero External CDNs / Libraries
+         ======================================================================= */
+      function asciiToBytes(str) {
+        const bytes = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) {
+          bytes[i] = str.charCodeAt(i) & 0xff;
+        }
+        return bytes;
+      }
+
+      function base64ToUint8Array(base64) {
+        const bin = window.atob(base64);
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      function escapePdfString(str) {
+        return String(str || '')
+          .replace(/[^\x20-\x7E]/g, '_')
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
+      }
+
+      function formatPdfDate(date) {
+        const p = (n) => String(n).padStart(2, '0');
+        return (
+          'D:' +
+          date.getFullYear() +
+          p(date.getMonth() + 1) +
+          p(date.getDate()) +
+          p(date.getHours()) +
+          p(date.getMinutes()) +
+          p(date.getSeconds()) +
+          'Z'
+        );
+      }
+
+      function nextFrame() {
+        return new Promise((resolve) => window.requestAnimationFrame(resolve));
+      }
+
+      /**
+       * generateMultiPagePDF(pages, quality, title, onProgress)
+       * Renders each processed page onto standard A4 (595.28 x 841.89 pt),
+       * encodes JPEG (0.88 for HD Pro, 0.62 for Standard/Compact), and
+       * assembles a spec-compliant binary PDF 1.4 Blob with accurate xref offsets.
+       */
+      async function generateMultiPagePDF(pages, quality, title, onProgress) {
+        const isHD = quality === 'hd';
+        const A4_PT_W = 595.28;
+        const A4_PT_H = 841.89;
+        // HD Pro: 200 DPI A4 | Standard: ~144 DPI A4
+        const A4_PX_W = isHD ? 1654 : 1190;
+        const A4_PX_H = isHD ? 2339 : 1684;
+        const JPEG_Q = isHD ? 0.88 : 0.62;
+
+        const encodedPages = [];
+        let coverDataUrl = '';
+
+        const a4Canvas = document.createElement('canvas');
+        a4Canvas.width = A4_PX_W;
+        a4Canvas.height = A4_PX_H;
+        const a4Ctx = a4Canvas.getContext('2d');
+
+        for (let i = 0; i < pages.length; i++) {
+          if (typeof onProgress === 'function') {
+            onProgress(i + 1, pages.length);
+          }
+          await nextFrame();
+
+          const pg = pages[i];
+          const processed = renderFilteredCanvas(pg.sourceCanvas, pg.rotation, pg.filter, A4_PX_H);
+
+          // Fill crisp white A4 sheet
+          a4Ctx.fillStyle = '#FFFFFF';
+          a4Ctx.fillRect(0, 0, A4_PX_W, A4_PX_H);
+
+          // Fit processed page cleanly inside A4 preserving full aspect ratio
+          const pad = Math.round(A4_PX_W * 0.015);
+          const availW = A4_PX_W - pad * 2;
+          const availH = A4_PX_H - pad * 2;
+          const scale = Math.min(availW / processed.width, availH / processed.height);
+          const drawW = Math.round(processed.width * scale);
+          const drawH = Math.round(processed.height * scale);
+          const drawX = Math.round((A4_PX_W - drawW) / 2);
+          const drawY = Math.round((A4_PX_H - drawH) / 2);
+
+          a4Ctx.imageSmoothingEnabled = true;
+          a4Ctx.imageSmoothingQuality = 'high';
+          a4Ctx.drawImage(processed, drawX, drawY, drawW, drawH);
+
+          const dataUrl = a4Canvas.toDataURL('image/jpeg', JPEG_Q);
+          const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+          const jpegBytes = base64ToUint8Array(b64);
+
+          encodedPages.push({
+            jpegBytes,
+            width: A4_PX_W,
+            height: A4_PX_H
+          });
+
+          // Build crisp compact cover thumbnail for IndexedDB Vault
+          if (i === 0) {
+            const thumbCanvas = document.createElement('canvas');
+            thumbCanvas.width = 420;
+            thumbCanvas.height = 594;
+            const tCtx = thumbCanvas.getContext('2d');
+            tCtx.fillStyle = '#FFFFFF';
+            tCtx.fillRect(0, 0, 420, 594);
+            tCtx.imageSmoothingEnabled = true;
+            tCtx.imageSmoothingQuality = 'high';
+            tCtx.drawImage(a4Canvas, 0, 0, 420, 594);
+            coverDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.80);
+          }
+        }
+
+        // Binary PDF 1.4 assembly
+        const chunks = [];
+        let byteOffset = 0;
+        const offsets = [0]; // index 0 unused (free object 0)
+
+        function pushBytes(u8) {
+          chunks.push(u8);
+          byteOffset += u8.byteLength;
+        }
+
+        function pushStr(s) {
+          pushBytes(asciiToBytes(s));
+        }
+
+        // Header + 4-byte binary marker comment
+        pushStr('%PDF-1.4\n');
+        pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+        const n = encodedPages.length;
+        // Object numbering:
+        // 1: Catalog
+        // 2: Pages
+        // For page i (0..n-1):
+        //   imgObj  = 3 + i * 3
+        //   cntObj  = 4 + i * 3
+        //   pageObj = 5 + i * 3
+        // infoObj = 3 + n * 3
+        const infoObjNum = 3 + n * 3;
+        const totalObjects = infoObjNum;
+
+        // Object 1: /Catalog
+        offsets[1] = byteOffset;
+        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        // Object 2: /Pages
+        const kids = [];
+        for (let i = 0; i < n; i++) {
+          kids.push((5 + i * 3) + ' 0 R');
+        }
+        offsets[2] = byteOffset;
+        pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kids.join(' ')} ] /Count ${n} >>\nendobj\n`);
+
+        // Per-page objects
+        for (let i = 0; i < n; i++) {
+          const ep = encodedPages[i];
+          const imgObj = 3 + i * 3;
+          const cntObj = 4 + i * 3;
+          const pageObj = 5 + i * 3;
+
+          // Image XObject (/DCTDecode raw JPEG)
+          offsets[imgObj] = byteOffset;
+          pushStr(
+            `${imgObj} 0 obj\n` +
+            `<< /Type /XObject /Subtype /Image ` +
+            `/Width ${ep.width} /Height ${ep.height} ` +
+            `/ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
+            `/Filter /DCTDecode /Length ${ep.jpegBytes.byteLength} >>\n` +
+            `stream\n`
+          );
+          pushBytes(ep.jpegBytes);
+          pushStr('\nendstream\nendobj\n');
+
+          // Page Content Stream (scale image XObject across full A4 MediaBox)
+          const content = `q\n${A4_PT_W.toFixed(2)} 0 0 ${A4_PT_H.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+          offsets[cntObj] = byteOffset;
+          pushStr(
+            `${cntObj} 0 obj\n` +
+            `<< /Length ${content.length} >>\n` +
+            `stream\n${content}endstream\nendobj\n`
+          );
+
+          // Page Dictionary
+          offsets[pageObj] = byteOffset;
+          pushStr(
+            `${pageObj} 0 obj\n` +
+            `<< /Type /Page /Parent 2 0 R ` +
+            `/MediaBox [ 0 0 ${A4_PT_W.toFixed(2)} ${A4_PT_H.toFixed(2)} ] ` +
+            `/Resources << /XObject << /Im0 ${imgObj} 0 R >> >> ` +
+            `/Contents ${cntObj} 0 R >>\nendobj\n`
+          );
+        }
+
+        // Info Dictionary
+        offsets[infoObjNum] = byteOffset;
+        const safeTitle = escapePdfString(title || 'PDFclipper Scan');
+        const pdfDate = formatPdfDate(new Date());
+        pushStr(
+          `${infoObjNum} 0 obj\n` +
+          `<< /Title (${safeTitle}) ` +
+          `/Creator (PDFclipper Offline Scanner) ` +
+          `/Producer (PDFclipper Pure-JS PDF 1.4 Engine) ` +
+          `/CreationDate (${pdfDate}) >>\nendobj\n`
+        );
+
+        // Cross-Reference (xref) Table — exact 20-byte entries per PDF 1.4 spec
+        const xrefOffset = byteOffset;
+        pushStr(`xref\n0 ${totalObjects + 1}\n`);
+        pushStr('0000000000 65535 f \n');
+        for (let objNum = 1; objNum <= totalObjects; objNum++) {
+          const line = String(offsets[objNum]).padStart(10, '0') + ' 00000 n \n';
+          pushStr(line);
+        }
+
+        // Trailer
+        pushStr(
+          `trailer\n` +
+          `<< /Size ${totalObjects + 1} /Root 1 0 R /Info ${infoObjNum} 0 R >>\n` +
+          `startxref\n${xrefOffset}\n%%EOF\n`
+        );
+
+        const blob = new Blob(chunks, { type: 'application/pdf' });
+        return {
+          blob,
+          size: blob.size,
+          pageCount: n,
+          coverDataUrl
+        };
+      }
+
+      /* =======================================================================
+         Image Loading Utility (Capped to 2400px longest edge for mobile safety)
+         ======================================================================= */
+      function loadImageFileToCanvas(file, maxEdge = 2400) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (Math.max(w, h) > maxEdge) {
+                const s = maxEdge / Math.max(w, h);
+                w = Math.max(1, Math.round(w * s));
+                h = Math.max(1, Math.round(h * s));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(url);
+              resolve(canvas);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Could not decode image file'));
+          };
+          img.src = url;
+        });
+      }
+
+      /* =======================================================================
+         Offline Procedural Sample Receipt Generator (For Instant Testing)
+         ======================================================================= */
+      function createSampleReceiptCanvas() {
+        const w = 1000;
+        const h = 1414;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        // Simulated warm desk surface + slight uneven overhead lamp shadow
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#E8DEC8');
+        bgGrad.addColorStop(0.55, '#DFD2B7');
+        bgGrad.addColorStop(1, '#B8AA8E');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Diagonal ambient shadow across bottom-right to demonstrate Magic B&W
+        const shadowGrad = ctx.createRadialGradient(w * 0.25, h * 0.2, 80, w * 0.65, h * 0.78, w * 0.95);
+        shadowGrad.addColorStop(0, 'rgba(255, 252, 240, 0.25)');
+        shadowGrad.addColorStop(1, 'rgba(72, 62, 46, 0.32)');
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle paper grain
+        ctx.fillStyle = 'rgba(110, 95, 70, 0.04)';
+        for (let i = 0; i < 1800; i++) {
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        // Crisp dark-gray thermal ink typography
+        ctx.fillStyle = '#2B2823';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 46px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('NORTHWARD ROASTERS', w / 2, 130);
+
+        ctx.font = '24px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#3F3A32';
+        ctx.fillText('418 Alder Street, Suite 12', w / 2, 174);
+        ctx.fillText('Portland, OR 97204 · (503) 555-0194', w / 2, 208);
+
+        ctx.strokeStyle = '#4B443B';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(96, 252);
+        ctx.lineTo(w - 96, 252);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.font = '23px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('ORDER #4082', 96, 300);
+        ctx.textAlign = 'right';
+        ctx.fillText('2026-12-06  08:42 AM', w - 96, 300);
+
+        ctx.textAlign = 'left';
+        ctx.fillText('CASHIER: M. CHEN', 96, 336);
+        ctx.textAlign = 'right';
+        ctx.fillText('REGISTER 02', w - 96, 336);
+
+        ctx.beginPath();
+        ctx.moveTo(96, 368);
+        ctx.lineTo(w - 96, 368);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const items = [
+          ['2x  Cortado (Oat Milk)', '$10.50'],
+          ['1x  Single-Origin Pour Over', '$6.25'],
+          ['1x  Cardamom Morning Bun', '$5.75'],
+          ['1x  Ethiopia Yirgacheffe 250g', '$19.00'],
+          ['1x  V60 Paper Filters (100ct)', '$7.50']
+        ];
+
+        let y = 434;
+        ctx.font = '26px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#24211C';
+        items.forEach(([name, price]) => {
+          ctx.textAlign = 'left';
+          ctx.fillText(name, 96, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(price, w - 96, y);
+          y += 66;
+        });
+
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(96, y + 10);
+        ctx.lineTo(w - 96, y + 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        y += 68;
+        ctx.font = '26px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#38332C';
+        ctx.textAlign = 'left';
+        ctx.fillText('SUBTOTAL', 96, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('$49.00', w - 96, y);
+
+        y += 48;
+        ctx.textAlign = 'left';
+        ctx.fillText('TAX (0.0%)', 96, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('$0.00', w - 96, y);
+
+        y += 48;
+        ctx.textAlign = 'left';
+        ctx.fillText('TIP (15%)', 96, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('$7.35', w - 96, y);
+
+        y += 32;
+        ctx.fillStyle = '#2B2823';
+        ctx.fillRect(96, y, w - 192, 3);
+
+        y += 64;
+        ctx.font = 'bold 38px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('TOTAL PAID', 96, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('$56.35', w - 96, y);
+
+        y += 64;
+        ctx.font = '22px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#433D35';
+        ctx.textAlign = 'left';
+        ctx.fillText('VISA CONTACTLESS **** 4821', 96, y);
+        ctx.textAlign = 'right';
+        ctx.fillText('AUTH 749201', w - 96, y);
+
+        // Simulated crisp receipt barcode
+        y += 78;
+        const barStart = 230;
+        const barWidth = w - 460;
+        ctx.fillStyle = '#25221D';
+        let bx = barStart;
+        const pattern = [4, 2, 7, 3, 2, 5, 8, 2, 3, 6, 2, 4, 9, 2, 5, 3, 2, 7, 4, 3, 6, 2, 8, 2, 4, 3, 5, 2, 7, 3, 4, 2, 6];
+        let pi = 0;
+        while (bx < barStart + barWidth) {
+          const bw = pattern[pi % pattern.length];
+          if (pi % 2 === 0) {
+            ctx.fillRect(bx, y, Math.min(bw, barStart + barWidth - bx), 86);
+          }
+          bx += bw + 2;
+          pi++;
+        }
+
+        ctx.textAlign = 'center';
+        ctx.font = '21px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('004082-20261206-99142', w / 2, y + 118);
+
+        ctx.font = '23px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText('THANK YOU FOR SUPPORTING INDEPENDENT COFFEE', w / 2, y + 168);
+
+        return c;
+      }
+
+      /* =======================================================================
+         Formatting Helpers
+         ======================================================================= */
+      function defaultScanTitle() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, '0');
+        return `Scan_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+      }
+
+      function sanitizeFilename(name) {
+        const cleaned = String(name || '').trim().replace(/[<>:"/\\|?*\x00-\x1F]+/g, '_');
+        return cleaned || defaultScanTitle();
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+        const kb = bytes / 1024;
+        if (kb < 1024) return `${kb < 100 ? kb.toFixed(1) : Math.round(kb)} KB`;
+        return `${(kb / 1024).toFixed(2)} MB`;
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        const now = new Date();
+        const sameDay =
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate();
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (sameDay) return `Today, ${timeStr}`;
+        const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        if (d.getFullYear() === now.getFullYear()) return `${dateStr}, ${timeStr}`;
+        return `${dateStr}, ${d.getFullYear()}`;
+      }
+
+      function createId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'pm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      /* =======================================================================
+         Application State
+         ======================================================================= */
+      const state = {
+        docs: [],
+        search: '',
+        sort: 'newest',
+        theme: safeGet('pdfclipper_theme', 'dark'),
+        // Workbench active session
+        wbOpen: false,
+        pages: [], // { id, sourceCanvas, rotation, filter, thumbUrl }
+        activeIndex: 0,
+        quality: 'hd',
+        isExporting: false,
+        isComparing: false,
+        // Active viewer modal document
+        viewerDoc: null,
+        viewerBlobUrl: null,
+        // Rename target id
+        renameId: null,
+        // Confirm callback
+        confirmAction: null
+      };
+
+      /* =======================================================================
+         DOM References
+         ======================================================================= */
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        metaThemeColor: $('metaThemeColor'),
+        cameraInput: $('cameraInput'),
+        galleryInput: $('galleryInput'),
+        addCameraInput: $('addCameraInput'),
+        addGalleryInput: $('addGalleryInput'),
+        muteToggleBtn: $('muteToggleBtn'),
+        iconSoundOn: $('iconSoundOn'),
+        iconSoundOff: $('iconSoundOff'),
+        themeToggleBtn: $('themeToggleBtn'),
+        iconSun: $('iconSun'),
+        iconMoon: $('iconMoon'),
+        scanDocBtn: $('scanDocBtn'),
+        importPhotosBtn: $('importPhotosBtn'),
+        trySampleBtn: $('trySampleBtn'),
+        vaultStats: $('vaultStats'),
+        vaultToolbar: $('vaultToolbar'),
+        searchInput: $('searchInput'),
+        searchClearBtn: $('searchClearBtn'),
+        sortSelect: $('sortSelect'),
+        docGrid: $('docGrid'),
+        emptyVault: $('emptyVault'),
+        emptySearch: $('emptySearch'),
+        emptySearchDesc: $('emptySearchDesc'),
+        resetSearchBtn: $('resetSearchBtn'),
+        dropOverlay: $('dropOverlay'),
+        // Workbench
+        workbench: $('workbench'),
+        wbCloseBtn: $('wbCloseBtn'),
+        wbTitleInput: $('wbTitleInput'),
+        wbCounter: $('wbCounter'),
+        wbCanvas: $('wbCanvas'),
+        wbPrevBtn: $('wbPrevBtn'),
+        wbNextBtn: $('wbNextBtn'),
+        wbCompareBtn: $('wbCompareBtn'),
+        wbCompareLabel: $('wbCompareLabel'),
+        wbProcessingBadge: $('wbProcessingBadge'),
+        applyAllBtn: $('applyAllBtn'),
+        rotateBtn: $('rotateBtn'),
+        moveLeftBtn: $('moveLeftBtn'),
+        moveRightBtn: $('moveRightBtn'),
+        deletePageBtn: $('deletePageBtn'),
+        thumbStrip: $('thumbStrip'),
+        exportPdfBtn: $('exportPdfBtn'),
+        exportIcon: $('exportIcon'),
+        exportSpinner: $('exportSpinner'),
+        exportLabel: $('exportLabel'),
+        // Modals
+        addPageModal: $('addPageModal'),
+        sheetAddCamera: $('sheetAddCamera'),
+        sheetAddGallery: $('sheetAddGallery'),
+        sheetAddCancel: $('sheetAddCancel'),
+        confirmModal: $('confirmModal'),
+        confirmTitle: $('confirmTitle'),
+        confirmDesc: $('confirmDesc'),
+        confirmCancelBtn: $('confirmCancelBtn'),
+        confirmOkBtn: $('confirmOkBtn'),
+        renameModal: $('renameModal'),
+        renameInput: $('renameInput'),
+        renameCancelBtn: $('renameCancelBtn'),
+        renameSaveBtn: $('renameSaveBtn'),
+        viewerModal: $('viewerModal'),
+        viewerTitle: $('viewerTitle'),
+        viewerMeta: $('viewerMeta'),
+        viewerBody: $('viewerBody'),
+        viewerCoverImg: $('viewerCoverImg'),
+        viewerCloseBtn: $('viewerCloseBtn'),
+        viewerDownloadBtn: $('viewerDownloadBtn'),
+        viewerShareBtn: $('viewerShareBtn'),
+        toast: $('toast')
+      };
+
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const qualityBtns = Array.from(document.querySelectorAll('.quality-btn'));
+
+      /* =======================================================================
+         Toast Feedback
+         ======================================================================= */
+      let toastTimer = null;
+      function showToast(message, type = 'info') {
+        const icons = {
+          ok: '<svg class="toast-icon-ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+          err: '<svg class="toast-icon-err" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+          info: '<svg class="toast-icon-info" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+        };
+        els.toast.innerHTML = (icons[type] || icons.info) + '<span></span>';
+        els.toast.querySelector('span').textContent = message;
+        els.toast.classList.add('visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          els.toast.classList.remove('visible');
+        }, 2800);
+      }
+
+      /* =======================================================================
+         Theme & Audio Toggles
+         ======================================================================= */
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        els.metaThemeColor.setAttribute('content', state.theme === 'light' ? '#F3F4F6' : '#0A0C10');
+        els.iconSun.style.display = state.theme === 'dark' ? 'block' : 'none';
+        els.iconMoon.style.display = state.theme === 'light' ? 'block' : 'none';
+        safeSet('pdfclipper_theme', state.theme);
+      }
+
+      function syncMuteIcon() {
+        const isMuted = SoundEngine.isMuted();
+        els.iconSoundOn.style.display = isMuted ? 'none' : 'block';
+        els.iconSoundOff.style.display = isMuted ? 'block' : 'none';
+        els.muteToggleBtn.classList.toggle('is-muted', isMuted);
+        els.muteToggleBtn.setAttribute('aria-pressed', String(isMuted));
+      }
+
+      els.themeToggleBtn.addEventListener('click', () => {
+        SoundEngine.tick();
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      els.muteToggleBtn.addEventListener('click', () => {
+        const nowMuted = SoundEngine.toggleMute();
+        syncMuteIcon();
+        showToast(nowMuted ? 'Sound effects muted' : 'Sound effects enabled', 'info');
+      });
+
+      /* =======================================================================
+         Modal Helpers
+         ======================================================================= */
+      function openModal(el) {
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal(el) {
+        el.classList.remove('open');
+        el.setAttribute('aria-hidden', 'true');
+      }
+
+      function askConfirm({ title, desc, okLabel = 'Delete', isDanger = true, onConfirm }) {
+        els.confirmTitle.textContent = title;
+        els.confirmDesc.textContent = desc;
+        els.confirmOkBtn.textContent = okLabel;
+        els.confirmOkBtn.className = 'btn-sheet ' + (isDanger ? 'danger' : 'confirm');
+        state.confirmAction = onConfirm;
+        openModal(els.confirmModal);
+      }
+
+      els.confirmCancelBtn.addEventListener('click', () => {
+        state.confirmAction = null;
+        closeModal(els.confirmModal);
+      });
+
+      els.confirmOkBtn.addEventListener('click', () => {
+        const fn = state.confirmAction;
+        state.confirmAction = null;
+        closeModal(els.confirmModal);
+        if (typeof fn === 'function') fn();
+      });
+
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) {
+          state.confirmAction = null;
+          closeModal(els.confirmModal);
+        }
+      });
+
+      /* =======================================================================
+         Share & Download Native PDF Actions
+         ======================================================================= */
+      function triggerDirectDownload(doc) {
+        const filename = sanitizeFilename(doc.title) + '.pdf';
+        const url = URL.createObjectURL(doc.pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      async function shareOrDownloadDoc(doc) {
+        SoundEngine.tick();
+        const filename = sanitizeFilename(doc.title) + '.pdf';
+        try {
+          const pdfFile = new File([doc.pdfBlob], filename, { type: 'application/pdf' });
+          if (
+            typeof navigator.share === 'function' &&
+            (typeof navigator.canShare !== 'function' || navigator.canShare({ files: [pdfFile] }))
+          ) {
+            await navigator.share({
+              files: [pdfFile],
+              title: doc.title
+            });
+            showToast('PDF shared', 'ok');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        // Seamless direct download fallback
+        triggerDirectDownload(doc);
+        showToast(`Downloaded ${filename}`, 'ok');
+      }
+
+      /* =======================================================================
+         PDF Quick Viewer Modal
+         ======================================================================= */
+      function openViewer(doc) {
+        SoundEngine.tick();
+        state.viewerDoc = doc;
+        els.viewerTitle.textContent = doc.title + '.pdf';
+        const qLabel = doc.quality === 'hd' ? 'HD Pro' : 'Standard';
+        const pageWord = doc.pageCount === 1 ? 'page' : 'pages';
+        els.viewerMeta.textContent = `${doc.pageCount} ${pageWord} · ${formatBytes(doc.size)} · ${qLabel} · ${formatDate(doc.createdAt)}`;
+        els.viewerCoverImg.src = doc.coverDataUrl || '';
+
+        // Remove any previous iframe
+        const oldFrame = els.viewerBody.querySelector('iframe');
+        if (oldFrame) oldFrame.remove();
+        if (state.viewerBlobUrl) {
+          URL.revokeObjectURL(state.viewerBlobUrl);
+          state.viewerBlobUrl = null;
+        }
+
+        // Embed native PDF viewer on desktop browsers; keep sharp cover preview underneath
+        const isTouchSmall = window.matchMedia('(max-width: 679px)').matches && ('ontouchstart' in window);
+        if (!isTouchSmall && doc.pdfBlob) {
+          state.viewerBlobUrl = URL.createObjectURL(doc.pdfBlob);
+          const iframe = document.createElement('iframe');
+          iframe.className = 'viewer-iframe';
+          iframe.title = doc.title + ' PDF preview';
+          iframe.src = state.viewerBlobUrl + '#toolbar=1&navpanes=0&view=FitH';
+          els.viewerBody.appendChild(iframe);
+        }
+
+        openModal(els.viewerModal);
+      }
+
+      function closeViewer() {
+        closeModal(els.viewerModal);
+        const oldFrame = els.viewerBody.querySelector('iframe');
+        if (oldFrame) oldFrame.remove();
+        if (state.viewerBlobUrl) {
+          URL.revokeObjectURL(state.viewerBlobUrl);
+          state.viewerBlobUrl = null;
+        }
+        state.viewerDoc = null;
+      }
+
+      els.viewerCloseBtn.addEventListener('click', closeViewer);
+      els.viewerModal.addEventListener('click', (e) => {
+        if (e.target === els.viewerModal) closeViewer();
+      });
+      els.viewerDownloadBtn.addEventListener('click', () => {
+        if (!state.viewerDoc) return;
+        SoundEngine.tick();
+        triggerDirectDownload(state.viewerDoc);
+        showToast(`Downloaded ${sanitizeFilename(state.viewerDoc.title)}.pdf`, 'ok');
+      });
+      els.viewerShareBtn.addEventListener('click', () => {
+        if (!state.viewerDoc) return;
+        shareOrDownloadDoc(state.viewerDoc);
+      });
+
+      /* =======================================================================
+         Rename Document Modal
+         ======================================================================= */
+      function openRename(doc) {
+        SoundEngine.tick();
+        state.renameId = doc.id;
+        els.renameInput.value = doc.title;
+        openModal(els.renameModal);
+        window.setTimeout(() => {
+          els.renameInput.focus();
+          els.renameInput.select();
+        }, 60);
+      }
+
+      async function commitRename() {
+        const doc = state.docs.find((d) => d.id === state.renameId);
+        if (!doc) return;
+        const nextTitle = sanitizeFilename(els.renameInput.value);
+        doc.title = nextTitle;
+        await VaultDB.put(doc);
+        closeModal(els.renameModal);
+        state.renameId = null;
+        SoundEngine.tick();
+        renderVault();
+        showToast('Document renamed', 'ok');
+      }
+
+      els.renameCancelBtn.addEventListener('click', () => {
+        state.renameId = null;
+        closeModal(els.renameModal);
+      });
+      els.renameSaveBtn.addEventListener('click', commitRename);
+      els.renameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') commitRename();
+      });
+      els.renameModal.addEventListener('click', (e) => {
+        if (e.target === els.renameModal) {
+          state.renameId = null;
+          closeModal(els.renameModal);
+        }
+      });
+
+      /* =======================================================================
+         Delete Document from Vault
+         ======================================================================= */
+      function confirmDeleteDoc(doc) {
+        askConfirm({
+          title: 'Delete saved PDF?',
+          desc: `"${doc.title}.pdf" (${formatBytes(doc.size)}) will be permanently removed from this device.`,
+          okLabel: 'Delete PDF',
+          isDanger: true,
+          onConfirm: async () => {
+            await VaultDB.remove(doc.id);
+            state.docs = state.docs.filter((d) => d.id !== doc.id);
+            SoundEngine.trash();
+            renderVault();
+            showToast('Document deleted', 'info');
+          }
+        });
+      }
+
+      /* =======================================================================
+         Render Documents Vault (Home Screen)
+         ======================================================================= */
+      function attachSwipeDelete(shell, card, doc) {
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let active = false;
+        let lockedAxis = null;
+
+        card.addEventListener('touchstart', (e) => {
+          if (window.innerWidth >= 680 || e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          currentX = 0;
+          active = true;
+          lockedAxis = null;
+        }, { passive: true });
+
+        card.addEventListener('touchmove', (e) => {
+          if (!active) return;
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (!lockedAxis) {
+            if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+              lockedAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            } else {
+              return;
+            }
+          }
+          if (lockedAxis === 'y') {
+            active = false;
+            return;
+          }
+          if (dx < 0) {
+            currentX = Math.max(-130, dx);
+            card.classList.add('dragging');
+            shell.classList.add('swiping');
+            card.style.transform = `translateX(${currentX}px)`;
+          }
+        }, { passive: true });
+
+        function endSwipe() {
+          if (!active) return;
+          active = false;
+          card.classList.remove('dragging');
+          card.style.transform = '';
+          window.setTimeout(() => shell.classList.remove('swiping'), 220);
+          if (currentX <= -86) {
+            confirmDeleteDoc(doc);
+          }
+        }
+
+        card.addEventListener('touchend', endSwipe, { passive: true });
+        card.addEventListener('touchcancel', endSwipe, { passive: true });
+      }
+
+      function renderVault() {
+        const totalFiles = state.docs.length;
+        const totalPages = state.docs.reduce((sum, d) => sum + (d.pageCount || 1), 0);
+        const totalSize = state.docs.reduce((sum, d) => sum + (d.size || 0), 0);
+
+        if (totalFiles === 0) {
+          els.vaultStats.textContent = '0 files';
+          els.vaultToolbar.classList.add('is-hidden');
+          els.docGrid.innerHTML = '';
+          els.emptyVault.classList.remove('is-hidden');
+          els.emptySearch.classList.add('is-hidden');
+          return;
+        }
+
+        els.vaultStats.innerHTML =
+          `<span>${totalFiles} ${totalFiles === 1 ? 'file' : 'files'}</span>` +
+          `<span class="sep" aria-hidden="true">&middot;</span>` +
+          `<span>${totalPages} ${totalPages === 1 ? 'page' : 'pages'}</span>` +
+          `<span class="sep" aria-hidden="true">&middot;</span>` +
+          `<span>${formatBytes(totalSize)}</span>`;
+
+        els.vaultToolbar.classList.remove('is-hidden');
+        els.emptyVault.classList.add('is-hidden');
+
+        const query = state.search.trim().toLowerCase();
+        let list = state.docs.filter((d) => !query || d.title.toLowerCase().includes(query));
+
+        if (state.sort === 'name') {
+          list.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (state.sort === 'size') {
+          list.sort((a, b) => (b.size || 0) - (a.size || 0));
+        } else {
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        els.docGrid.innerHTML = '';
+
+        if (list.length === 0) {
+          els.emptySearchDesc.textContent = `No saved documents match "${state.search.trim()}".`;
+          els.emptySearch.classList.remove('is-hidden');
+          return;
+        }
+        els.emptySearch.classList.add('is-hidden');
+
+        const frag = document.createDocumentFragment();
+
+        list.forEach((doc) => {
+          const shell = document.createElement('div');
+          shell.className = 'doc-swipe-shell';
+          shell.setAttribute('role', 'listitem');
+
+          const swipeBg = document.createElement('div');
+          swipeBg.className = 'doc-swipe-bg';
+          swipeBg.innerHTML =
+            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>' +
+            '<span>Delete</span>';
+          shell.appendChild(swipeBg);
+
+          const card = document.createElement('article');
+          card.className = 'doc-card';
+
+          const pageLabel = `${doc.pageCount} ${doc.pageCount === 1 ? 'page' : 'pages'}`;
+          const hdMarkup = doc.quality === 'hd'
+            ? '<span class="sep" aria-hidden="true">&middot;</span><span class="doc-quality-tag">HD</span>'
+            : '';
+
+          // Thumbnail button
+          const thumbBtn = document.createElement('button');
+          thumbBtn.type = 'button';
+          thumbBtn.className = 'doc-thumb-btn';
+          thumbBtn.setAttribute('aria-label', `Preview ${doc.title}`);
+          if (doc.coverDataUrl) {
+            const img = document.createElement('img');
+            img.src = doc.coverDataUrl;
+            img.alt = `${doc.title} page 1 preview`;
+            thumbBtn.appendChild(img);
+          } else {
+            thumbBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+          }
+          const badge = document.createElement('span');
+          badge.className = 'doc-thumb-pages tabular';
+          badge.textContent = pageLabel;
+          thumbBtn.appendChild(badge);
+          thumbBtn.addEventListener('click', () => openViewer(doc));
+
+          // Body
+          const body = document.createElement('div');
+          body.className = 'doc-body';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'doc-title-row';
+
+          const titleBtn = document.createElement('button');
+          titleBtn.type = 'button';
+          titleBtn.className = 'doc-title';
+          titleBtn.textContent = doc.title;
+          titleBtn.title = doc.title + '.pdf';
+          titleBtn.addEventListener('click', () => openViewer(doc));
+          titleRow.appendChild(titleBtn);
+
+          const meta = document.createElement('div');
+          meta.className = 'doc-meta tabular';
+          meta.innerHTML =
+            `<span>${pageLabel}</span>` +
+            `<span class="sep" aria-hidden="true">&middot;</span>` +
+            `<span>${formatBytes(doc.size)}</span>` +
+            hdMarkup +
+            `<span class="sep" aria-hidden="true">&middot;</span>` +
+            `<span>${formatDate(doc.createdAt)}</span>`;
+
+          body.appendChild(titleRow);
+          body.appendChild(meta);
+
+          // Actions
+          const actions = document.createElement('div');
+          actions.className = 'doc-actions';
+
+          const leftActs = document.createElement('div');
+          leftActs.className = 'doc-actions-left';
+
+          const shareBtn = document.createElement('button');
+          shareBtn.type = 'button';
+          shareBtn.className = 'doc-action-pill share-primary';
+          shareBtn.setAttribute('aria-label', `Share ${doc.title}`);
+          shareBtn.title = 'Share PDF';
+          shareBtn.innerHTML =
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+            '<span class="doc-action-label">Share</span>';
+          shareBtn.addEventListener('click', () => shareOrDownloadDoc(doc));
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'doc-action-pill';
+          dlBtn.setAttribute('aria-label', `Download ${doc.title}`);
+          dlBtn.title = 'Download PDF';
+          dlBtn.innerHTML =
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+            '<span class="doc-action-label">Save</span>';
+          dlBtn.addEventListener('click', () => {
+            SoundEngine.tick();
+            triggerDirectDownload(doc);
+            showToast(`Downloaded ${sanitizeFilename(doc.title)}.pdf`, 'ok');
+          });
+
+          leftActs.appendChild(shareBtn);
+          leftActs.appendChild(dlBtn);
+
+          const rightActs = document.createElement('div');
+          rightActs.className = 'doc-actions-right';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.className = 'icon-btn doc-rename-btn';
+          renameBtn.style.width = '36px';
+          renameBtn.style.height = '36px';
+          renameBtn.style.minWidth = '36px';
+          renameBtn.style.minHeight = '36px';
+          renameBtn.setAttribute('aria-label', `Rename ${doc.title}`);
+          renameBtn.title = 'Rename';
+          renameBtn.innerHTML =
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+          renameBtn.addEventListener('click', () => openRename(doc));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn danger';
+          delBtn.style.width = '36px';
+          delBtn.style.height = '36px';
+          delBtn.style.minWidth = '36px';
+          delBtn.style.minHeight = '36px';
+          delBtn.setAttribute('aria-label', `Delete ${doc.title}`);
+          delBtn.title = 'Delete';
+          delBtn.innerHTML =
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+          delBtn.addEventListener('click', () => confirmDeleteDoc(doc));
+
+          rightActs.appendChild(renameBtn);
+          rightActs.appendChild(delBtn);
+
+          actions.appendChild(leftActs);
+          actions.appendChild(rightActs);
+
+          card.appendChild(thumbBtn);
+          card.appendChild(body);
+          card.appendChild(actions);
+          shell.appendChild(card);
+
+          attachSwipeDelete(shell, card, doc);
+          frag.appendChild(shell);
+        });
+
+        els.docGrid.appendChild(frag);
+      }
+
+      /* =======================================================================
+         Search & Sort Events
+         ======================================================================= */
+      els.searchInput.addEventListener('input', () => {
+        state.search = els.searchInput.value;
+        els.searchClearBtn.classList.toggle('visible', state.search.length > 0);
+        renderVault();
+      });
+
+      function clearSearch() {
+        state.search = '';
+        els.searchInput.value = '';
+        els.searchClearBtn.classList.remove('visible');
+        renderVault();
+      }
+
+      els.searchClearBtn.addEventListener('click', clearSearch);
+      els.resetSearchBtn.addEventListener('click', clearSearch);
+
+      els.sortSelect.addEventListener('change', () => {
+        SoundEngine.tick();
+        state.sort = els.sortSelect.value;
+        renderVault();
+      });
+
+      /* =======================================================================
+         Scan Enhancement Workbench Logic
+         ======================================================================= */
+      function buildPageThumb(page) {
+        const mini = renderFilteredCanvas(page.sourceCanvas, page.rotation, page.filter, 160);
+        page.thumbUrl = mini.toDataURL('image/jpeg', 0.72);
+      }
+
+      function renderActivePreview() {
+        const page = state.pages[state.activeIndex];
+        if (!page) return;
+
+        const filterToShow = state.isComparing ? 'color' : page.filter;
+        const preview = renderFilteredCanvas(page.sourceCanvas, page.rotation, filterToShow, 1200);
+
+        const target = els.wbCanvas;
+        target.width = preview.width;
+        target.height = preview.height;
+        const ctx = target.getContext('2d');
+        ctx.drawImage(preview, 0, 0);
+
+        // Update UI controls
+        els.wbCounter.textContent = `${state.activeIndex + 1} / ${state.pages.length}`;
+        els.wbPrevBtn.classList.toggle('is-hidden', state.pages.length <= 1 || state.activeIndex === 0);
+        els.wbNextBtn.classList.toggle('is-hidden', state.pages.length <= 1 || state.activeIndex >= state.pages.length - 1);
+        els.moveLeftBtn.disabled = state.activeIndex === 0;
+        els.moveRightBtn.disabled = state.activeIndex >= state.pages.length - 1;
+        els.applyAllBtn.classList.toggle('is-hidden', state.pages.length <= 1);
+        els.wbCompareBtn.classList.toggle('is-hidden', page.filter === 'color');
+
+        filterBtns.forEach((btn) => {
+          const isActive = btn.dataset.filter === page.filter;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+      }
+
+      function renderThumbStrip() {
+        els.thumbStrip.innerHTML = '';
+        const frag = document.createDocumentFragment();
+
+        state.pages.forEach((page, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'thumb-item' + (idx === state.activeIndex ? ' active' : '');
+          btn.setAttribute('role', 'listitem');
+          btn.setAttribute('aria-label', `Page ${idx + 1}`);
+          btn.setAttribute('aria-current', idx === state.activeIndex ? 'true' : 'false');
+
+          const img = document.createElement('img');
+          img.src = page.thumbUrl;
+          img.alt = `Page ${idx + 1}`;
+          btn.appendChild(img);
+
+          const num = document.createElement('span');
+          num.className = 'thumb-num tabular';
+          num.textContent = String(idx + 1);
+          btn.appendChild(num);
+
+          btn.addEventListener('click', () => {
+            if (state.activeIndex === idx) return;
+            SoundEngine.tick();
+            state.activeIndex = idx;
+            state.isComparing = false;
+            renderThumbStrip();
+            renderActivePreview();
+          });
+
+          frag.appendChild(btn);
+        });
+
+        // + Add Page button
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'thumb-add';
+        addBtn.setAttribute('aria-label', 'Add page');
+        addBtn.innerHTML =
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+          '<span>Add</span>';
+        addBtn.addEventListener('click', () => {
+          SoundEngine.tick();
+          openModal(els.addPageModal);
+        });
+        frag.appendChild(addBtn);
+
+        els.thumbStrip.appendChild(frag);
+
+        // Scroll active thumbnail into view smoothly
+        const activeEl = els.thumbStrip.querySelector('.thumb-item.active');
+        if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+          activeEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        }
+      }
+
+      function openWorkbenchWithPages(newPages, titleOverride) {
+        state.pages = newPages;
+        state.activeIndex = 0;
+        state.isComparing = false;
+        state.wbOpen = true;
+        els.wbTitleInput.value = titleOverride || defaultScanTitle();
+        document.body.classList.add('no-scroll');
+        els.workbench.classList.add('open');
+        els.workbench.setAttribute('aria-hidden', 'false');
+        renderThumbStrip();
+        renderActivePreview();
+      }
+
+      function closeWorkbenchImmediate() {
+        state.wbOpen = false;
+        state.pages = [];
+        state.activeIndex = 0;
+        state.isComparing = false;
+        document.body.classList.remove('no-scroll');
+        els.workbench.classList.remove('open');
+        els.workbench.setAttribute('aria-hidden', 'true');
+      }
+
+      async function ingestImageFiles(fileList, append = false) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+        if (files.length === 0) {
+          showToast('Please select valid image files', 'err');
+          return;
+        }
+
+        SoundEngine.shutter();
+        if (append) {
+          els.wbProcessingBadge.textContent = `Adding ${files.length} ${files.length === 1 ? 'page' : 'pages'}...`;
+          els.wbProcessingBadge.classList.add('visible');
+        }
+
+        const loaded = [];
+        for (const file of files) {
+          try {
+            const sourceCanvas = await loadImageFileToCanvas(file, 2400);
+            const pg = {
+              id: createId(),
+              sourceCanvas,
+              rotation: 0,
+              filter: 'magic',
+              thumbUrl: ''
+            };
+            buildPageThumb(pg);
+            loaded.push(pg);
+          } catch (e) {
+            // Skip unreadable image
+          }
+        }
+
+        els.wbProcessingBadge.classList.remove('visible');
+
+        if (loaded.length === 0) {
+          showToast('Could not load selected images', 'err');
+          return;
+        }
+
+        if (append && state.wbOpen) {
+          const firstNewIdx = state.pages.length;
+          state.pages.push(...loaded);
+          state.activeIndex = firstNewIdx;
+          renderThumbStrip();
+          renderActivePreview();
+          showToast(`Added ${loaded.length} ${loaded.length === 1 ? 'page' : 'pages'}`, 'ok');
+        } else {
+          openWorkbenchWithPages(loaded);
+        }
+      }
+
+      // Trigger inputs from Home Vault
+      els.scanDocBtn.addEventListener('click', () => {
+        els.cameraInput.value = '';
+        els.cameraInput.click();
+      });
+
+      els.importPhotosBtn.addEventListener('click', () => {
+        els.galleryInput.value = '';
+        els.galleryInput.click();
+      });
+
+      els.cameraInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          ingestImageFiles(e.target.files, false);
+        }
+      });
+
+      els.galleryInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          ingestImageFiles(e.target.files, false);
+        }
+      });
+
+      // Add Page Sheet
+      els.sheetAddCamera.addEventListener('click', () => {
+        closeModal(els.addPageModal);
+        els.addCameraInput.value = '';
+        els.addCameraInput.click();
+      });
+
+      els.sheetAddGallery.addEventListener('click', () => {
+        closeModal(els.addPageModal);
+        els.addGalleryInput.value = '';
+        els.addGalleryInput.click();
+      });
+
+      els.sheetAddCancel.addEventListener('click', () => closeModal(els.addPageModal));
+      els.addPageModal.addEventListener('click', (e) => {
+        if (e.target === els.addPageModal) closeModal(els.addPageModal);
+      });
+
+      els.addCameraInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          ingestImageFiles(e.target.files, true);
+        }
+      });
+
+      els.addGalleryInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          ingestImageFiles(e.target.files, true);
+        }
+      });
+
+      // Try Sample Receipt Scan (100% offline procedural canvas)
+      els.trySampleBtn.addEventListener('click', () => {
+        SoundEngine.shutter();
+        const sampleCanvas = createSampleReceiptCanvas();
+        const pg = {
+          id: createId(),
+          sourceCanvas: sampleCanvas,
+          rotation: 0,
+          filter: 'magic',
+          thumbUrl: ''
+        };
+        buildPageThumb(pg);
+        openWorkbenchWithPages([pg], 'Northward_Roasters_Receipt');
+        showToast('Sample receipt loaded — try holding Original', 'info');
+      });
+
+      // Workbench Close
+      els.wbCloseBtn.addEventListener('click', () => {
+        if (state.isExporting) return;
+        SoundEngine.tick();
+        if (state.pages.length > 0) {
+          askConfirm({
+            title: 'Discard current scan?',
+            desc: `You have ${state.pages.length} unsaved ${state.pages.length === 1 ? 'page' : 'pages'} in the workbench.`,
+            okLabel: 'Discard',
+            isDanger: true,
+            onConfirm: () => {
+              SoundEngine.trash();
+              closeWorkbenchImmediate();
+            }
+          });
+        } else {
+          closeWorkbenchImmediate();
+        }
+      });
+
+      // Filter buttons
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const page = state.pages[state.activeIndex];
+          if (!page || page.filter === btn.dataset.filter) return;
+          SoundEngine.tick();
+          page.filter = btn.dataset.filter;
+          state.isComparing = false;
+          buildPageThumb(page);
+          renderThumbStrip();
+          renderActivePreview();
+        });
+      });
+
+      // Apply current filter to all pages
+      els.applyAllBtn.addEventListener('click', async () => {
+        const cur = state.pages[state.activeIndex];
+        if (!cur) return;
+        SoundEngine.tick();
+        els.wbProcessingBadge.textContent = 'Applying filter to all pages...';
+        els.wbProcessingBadge.classList.add('visible');
+        await nextFrame();
+        state.pages.forEach((pg) => {
+          pg.filter = cur.filter;
+          buildPageThumb(pg);
+        });
+        els.wbProcessingBadge.classList.remove('visible');
+        renderThumbStrip();
+        const names = { magic: 'Magic B&W', gray: 'Crisp Gray', color: 'Original' };
+        showToast(`Applied ${names[cur.filter]} to ${state.pages.length} pages`, 'ok');
+      });
+
+      // Rotate 90° clockwise
+      els.rotateBtn.addEventListener('click', () => {
+        const page = state.pages[state.activeIndex];
+        if (!page) return;
+        SoundEngine.tick();
+        page.rotation = (page.rotation + 90) % 360;
+        buildPageThumb(page);
+        renderThumbStrip();
+        renderActivePreview();
+      });
+
+      // Reorder Left / Right
+      els.moveLeftBtn.addEventListener('click', () => {
+        if (state.activeIndex <= 0) return;
+        SoundEngine.tick();
+        const i = state.activeIndex;
+        [state.pages[i - 1], state.pages[i]] = [state.pages[i], state.pages[i - 1]];
+        state.activeIndex = i - 1;
+        renderThumbStrip();
+        renderActivePreview();
+      });
+
+      els.moveRightBtn.addEventListener('click', () => {
+        if (state.activeIndex >= state.pages.length - 1) return;
+        SoundEngine.tick();
+        const i = state.activeIndex;
+        [state.pages[i], state.pages[i + 1]] = [state.pages[i + 1], state.pages[i]];
+        state.activeIndex = i + 1;
+        renderThumbStrip();
+        renderActivePreview();
+      });
+
+      // Prev / Next stage arrows
+      els.wbPrevBtn.addEventListener('click', () => {
+        if (state.activeIndex <= 0) return;
+        SoundEngine.tick();
+        state.activeIndex--;
+        state.isComparing = false;
+        renderThumbStrip();
+        renderActivePreview();
+      });
+
+      els.wbNextBtn.addEventListener('click', () => {
+        if (state.activeIndex >= state.pages.length - 1) return;
+        SoundEngine.tick();
+        state.activeIndex++;
+        state.isComparing = false;
+        renderThumbStrip();
+        renderActivePreview();
+      });
+
+      // Delete Page
+      els.deletePageBtn.addEventListener('click', () => {
+        if (state.pages.length === 0) return;
+        if (state.pages.length === 1) {
+          askConfirm({
+            title: 'Remove last page?',
+            desc: 'Deleting the only page will close the scan workbench.',
+            okLabel: 'Remove & close',
+            isDanger: true,
+            onConfirm: () => {
+              SoundEngine.trash();
+              closeWorkbenchImmediate();
+            }
+          });
+          return;
+        }
+        SoundEngine.trash();
+        state.pages.splice(state.activeIndex, 1);
+        if (state.activeIndex >= state.pages.length) {
+          state.activeIndex = state.pages.length - 1;
+        }
+        renderThumbStrip();
+        renderActivePreview();
+        showToast('Page removed', 'info');
+      });
+
+      // Hold-to-Compare Original
+      function startCompare(e) {
+        e.preventDefault();
+        const page = state.pages[state.activeIndex];
+        if (!page || page.filter === 'color') return;
+        state.isComparing = true;
+        els.wbCompareBtn.classList.add('comparing');
+        els.wbCompareLabel.textContent = 'Original';
+        renderActivePreview();
+      }
+
+      function endCompare() {
+        if (!state.isComparing) return;
+        state.isComparing = false;
+        els.wbCompareBtn.classList.remove('comparing');
+        els.wbCompareLabel.textContent = 'Hold: Original';
+        renderActivePreview();
+      }
+
+      els.wbCompareBtn.addEventListener('pointerdown', startCompare);
+      window.addEventListener('pointerup', endCompare);
+      window.addEventListener('pointercancel', endCompare);
+
+      // Quality Segmented Toggle
+      qualityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.quality === btn.dataset.quality) return;
+          SoundEngine.tick();
+          state.quality = btn.dataset.quality;
+          qualityBtns.forEach((b) => {
+            const on = b.dataset.quality === state.quality;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-checked', String(on));
+          });
+        });
+      });
+
+      // Save & Export PDF
+      els.exportPdfBtn.addEventListener('click', async () => {
+        if (state.isExporting || state.pages.length === 0) return;
+        state.isExporting = true;
+        els.exportPdfBtn.classList.add('busy');
+        els.exportIcon.style.display = 'none';
+        els.exportSpinner.style.display = 'inline-block';
+
+        const title = sanitizeFilename(els.wbTitleInput.value);
+
+        try {
+          const result = await generateMultiPagePDF(
+            state.pages,
+            state.quality,
+            title,
+            (cur, total) => {
+              els.exportLabel.textContent = total > 1 ? `Building ${cur}/${total}...` : 'Building PDF...';
+            }
+          );
+
+          const record = {
+            id: createId(),
+            title,
+            pageCount: result.pageCount,
+            size: result.size,
+            quality: state.quality,
+            createdAt: Date.now(),
+            coverDataUrl: result.coverDataUrl,
+            pdfBlob: result.blob
+          };
+
+          await VaultDB.put(record);
+          state.docs.unshift(record);
+          SoundEngine.chime();
+          closeWorkbenchImmediate();
+          renderVault();
+
+          // Offer immediate download so Save & Export delivers the file right away
+          triggerDirectDownload(record);
+          showToast(`Saved ${title}.pdf (${formatBytes(result.size)})`, 'ok');
+        } catch (err) {
+          showToast('Failed to generate PDF', 'err');
+        } finally {
+          state.isExporting = false;
+          els.exportPdfBtn.classList.remove('busy');
+          els.exportIcon.style.display = 'block';
+          els.exportSpinner.style.display = 'none';
+          els.exportLabel.textContent = 'Save & Export PDF';
+        }
+      });
+
+      /* =======================================================================
+         Desktop Drag & Drop Support
+         ======================================================================= */
+      let dragDepth = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+        e.preventDefault();
+        dragDepth++;
+        els.dropOverlay.classList.add('active');
+        els.dropOverlay.setAttribute('aria-hidden', 'false');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', () => {
+        if (dragDepth > 0) dragDepth--;
+        if (dragDepth === 0) {
+          els.dropOverlay.classList.remove('active');
+          els.dropOverlay.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        els.dropOverlay.classList.remove('active');
+        els.dropOverlay.setAttribute('aria-hidden', 'true');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          ingestImageFiles(e.dataTransfer.files, state.wbOpen);
+        }
+      });
+
+      /* =======================================================================
+         Keyboard Shortcuts
+         ======================================================================= */
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (els.confirmModal.classList.contains('open')) {
+            state.confirmAction = null;
+            closeModal(els.confirmModal);
+          } else if (els.renameModal.classList.contains('open')) {
+            state.renameId = null;
+            closeModal(els.renameModal);
+          } else if (els.addPageModal.classList.contains('open')) {
+            closeModal(els.addPageModal);
+          } else if (els.viewerModal.classList.contains('open')) {
+            closeViewer();
+          }
+          return;
+        }
+        if (state.wbOpen && document.activeElement !== els.wbTitleInput) {
+          if (e.key === 'ArrowLeft' && state.activeIndex > 0) {
+            els.wbPrevBtn.click();
+          } else if (e.key === 'ArrowRight' && state.activeIndex < state.pages.length - 1) {
+            els.wbNextBtn.click();
+          }
+        }
+      });
+
+      /* =======================================================================
+         Expose Pure-JS PDF Generator on window for external/Capacitor checks
+         ======================================================================= */
+      window.generateMultiPagePDF = generateMultiPagePDF;
+
+      /* =======================================================================
+         Bootstrap
+         ======================================================================= */
+      async function init() {
+        applyTheme(state.theme);
+        syncMuteIcon();
+
+        try {
+          const saved = await VaultDB.getAll();
+          state.docs = saved;
+        } catch (e) {
+          state.docs = [];
+        }
+        renderVault();
+
+        // Register offline service worker when running over HTTP(S)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

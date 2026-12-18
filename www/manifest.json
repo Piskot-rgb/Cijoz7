@@ -1,0 +1,10 @@
+{
+  "name": "PDFclipper",
+  "short_name": "PDFclipper",
+  "description": "100% offline mobile Document & Receipt PDF Scanner",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0C10",
+  "theme_color": "#0A0C10"
+}
