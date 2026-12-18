@@ -1,0 +1,10 @@
+{
+  "name": "PageMint",
+  "description": "100% offline mobile Document & Receipt PDF Scanner with adaptive image enhancement, pure-JS A4 PDF 1.4 generation, and persistent IndexedDB vault.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

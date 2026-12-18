@@ -1,0 +1,14 @@
+{
+  "appId": "com.pdfclipper.scanner",
+  "appName": "PDFclipper",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0A0C10",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#0A0C10",
+    "contentInset": "automatic"
+  }
+}
